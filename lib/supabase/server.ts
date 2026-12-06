@@ -12,13 +12,13 @@ export async function createClient() {
         getAll() {
           return cookieStore.getAll();
         },
-        setAll(list) {
+        setAll(cookiesToSet) {
           try {
-            list.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
+            cookiesToSet.forEach(({ name, value, options }) => {
+              cookieStore.set(name, value, options);
+            });
           } catch {
-            // called from a Server Component, where cookies can't be set; safe to ignore
+            // Cookie updates are handled by the proxy.
           }
         },
       },
