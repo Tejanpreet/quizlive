@@ -16,14 +16,6 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  // TODO:
-  // 1. requireUser()
-  // 2. parse JSON body (fail 400 on bad JSON)
-  // 3. validateQuizInput(); fail 400 with the message
-  // 4. insert quiz with owner_id = user.id
-  // 5. insert its questions with position order
-  // 6. return ok(quiz, 201)
-
   const { supabase, user, error } = await requireUser();
   if (error) return error;
 
