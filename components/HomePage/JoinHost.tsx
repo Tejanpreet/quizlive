@@ -1,111 +1,113 @@
-    //   {/* Join and Host */}
-    //   <section className="start-section" id="get-started">
-    //     <div className="section-heading">
-    //       <div className="eyebrow">READY WHEN YOU ARE</div>
+"use client";
 
-    //       <h2>Jump into the action.</h2>
+import { useState } from "react";
 
-    //       <p>
-    //         Join a quiz with a code, or get things
-    //         started as a host.
-    //       </p>
-    //     </div>
+export default function JoinHost() {
+  const [roomCode, setRoomCode] = useState("");
+  const [message, setMessage] = useState("");
+  const [activeTab, setActiveTab] = useState<"join" | "host">("join");
 
-    //     <div className="start-card">
-    //       <div className="start-tabs">
-    //         <button
-    //           className={
-    //             activeTab === "join"
-    //               ? "start-tab selected"
-    //               : "start-tab"
-    //           }
-    //           onClick={() => {
-    //             setActiveTab("join");
-    //             setMessage("");
-    //           }}
-    //         >
-    //           Join a quiz
-    //         </button>
+  function handleJoin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-    //         <button
-    //           className={
-    //             activeTab === "host"
-    //               ? "start-tab selected"
-    //               : "start-tab"
-    //           }
-    //           onClick={() => {
-    //             setActiveTab("host");
-    //             setMessage(
-    //               "Host mode selected. Sign in to create your quiz."
-    //             );
-    //           }}
-    //         >
-    //           Host a quiz
-    //         </button>
-    //       </div>
+    const cleanedCode = roomCode.trim().toUpperCase();
 
-    //       {activeTab === "join" ? (
-    //         <form className="join-form" onSubmit={handleJoin}>
-    //           <label htmlFor="room-code">
-    //             Enter your room code
-    //           </label>
+    if (!cleanedCode) {
+      setMessage("Please enter a room code.");
+      return;
+    }
 
-    //           <div className="input-row">
-    //             <input
-    //               id="room-code"
-    //               value={roomCode}
-    //               onChange={(event) => {
-    //                 setRoomCode(event.target.value);
-    //                 setMessage("");
-    //               }}
-    //               placeholder="e.g. 482 916"
-    //               maxLength={12}
-    //             />
+    setMessage(`Room code ${cleanedCode} is ready.`);
+  }
 
-    //             <button
-    //               className="button button-primary"
-    //               type="submit"
-    //             >
-    //               Join room →
-    //             </button>
-    //           </div>
+  return (
+    <section className="start-section" id="get-started">
+      <div className="section-heading">
+        <div className="eyebrow">READY WHEN YOU ARE</div>
 
-    //           <p className="form-hint">
-    //             Ask your host for the code to join their quiz.
-    //           </p>
+        <h2>Jump into the action.</h2>
 
-    //           {message && (
-    //             <p className="form-message" role="status">
-    //               {message}
-    //             </p>
-    //           )}
-    //         </form>
-    //       ) : (
-    //         <div className="host-panel">
-    //           <div className="host-icon">✦</div>
+        <p>Join a quiz with a code, or get things started as a host.</p>
+      </div>
 
-    //           <div>
-    //             <h3>Ready to lead the game?</h3>
-    //             <p>
-    //               Create a quiz, invite your group,
-    //               and see the leaderboard update
-    //               as everyone plays.
-    //             </p>
-    //           </div>
+      <div className="start-card">
+        <div className="start-tabs">
+          <button
+            className={
+              activeTab === "join" ? "start-tab selected" : "start-tab"
+            }
+            onClick={() => {
+              setActiveTab("join");
+              setMessage("");
+            }}
+          >
+            Join a quiz
+          </button>
 
-    //           <a
-    //             className="button button-primary"
-    //             href="#get-started"
-    //           >
-    //             Continue as host →
-    //           </a>
+          <button
+            className={
+              activeTab === "host" ? "start-tab selected" : "start-tab"
+            }
+            onClick={() => {
+              setActiveTab("host");
+              setMessage("Host mode selected. Sign in to create your quiz.");
+            }}
+          >
+            Host a quiz
+          </button>
+        </div>
 
-    //           {message && (
-    //             <p className="form-message host-message">
-    //               {message}
-    //             </p>
-    //           )}
-    //         </div>
-    //       )}
-    //     </div>
-    //   </section>
+        {activeTab === "join" ? (
+          <form className="join-form" onSubmit={handleJoin}>
+            <label htmlFor="room-code">Enter your room code</label>
+
+            <div className="input-row">
+              <input
+                id="room-code"
+                value={roomCode}
+                onChange={(event) => {
+                  setRoomCode(event.target.value);
+                  setMessage("");
+                }}
+                placeholder="e.g. 482 916"
+                maxLength={12}
+              />
+
+              <button className="button button-primary" type="submit">
+                Join room →
+              </button>
+            </div>
+
+            <p className="form-hint">
+              Ask your host for the code to join their quiz.
+            </p>
+
+            {message && (
+              <p className="form-message" role="status">
+                {message}
+              </p>
+            )}
+          </form>
+        ) : (
+          <div className="host-panel">
+            <div className="host-icon">✦</div>
+
+            <div>
+              <h3>Ready to lead the game?</h3>
+              <p>
+                Create a quiz, invite your group, and see the leaderboard
+                update as everyone plays.
+              </p>
+            </div>
+
+            <a className="button button-primary" href="#get-started">
+              Continue as host →
+            </a>
+
+            {message && <p className="form-message host-message">{message}</p>}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

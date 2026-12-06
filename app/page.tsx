@@ -1,31 +1,27 @@
-
-"use client";
-
-import { useState } from "react";
+import NavBar from "@/components/NavBar";
+import InfoSection from "@/components/HomePage/InfoSection";
+import QuizPreview from "@/components/HomePage/QuizPreview";
+import Benefits from "@/components/HomePage/Benefits";
+import JoinHost from "@/components/HomePage/JoinHost";
+import HowItWorks from "@/components/HomePage/HowItWorks";
+import Features from "@/components/HomePage/Features";
+import Footer from "@/components/Footer";
 
 export default function Home() {
-  const [roomCode, setRoomCode] = useState("");
-  const [message, setMessage] = useState("");
-  const [activeTab, setActiveTab] = useState<"join" | "host">("join");
-
-  function handleJoin(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const cleanedCode = roomCode.trim().toUpperCase();
-
-    if (!cleanedCode) {
-      setMessage("Please enter a room code.");
-      return;
-    }
-
-    setMessage(
-      `Room code ${cleanedCode} is ready.`
-    );
-  }
-
   return (
     <main className="site-shell">
-        {/* TODO: Add all components, and make the home page */}
+      <NavBar />
+
+      <section className="hero">
+        <InfoSection />
+        <QuizPreview />
+      </section>
+
+      <Benefits />
+      <JoinHost />
+      <HowItWorks />
+      <Features />
+      <Footer />
     </main>
   );
 }
