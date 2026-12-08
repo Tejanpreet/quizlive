@@ -1,23 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import Link from "next/link"
 
 export default function JoinHost() {
   const [roomCode, setRoomCode] = useState("");
   const [message, setMessage] = useState("");
   const [activeTab, setActiveTab] = useState<"join" | "host">("join");
+  const router = useRouter();
+  const [nickname, setNickname] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function handleJoin(event: React.FormEvent<HTMLFormElement>) {
+  async function handleJoin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const cleanedCode = roomCode.trim().toUpperCase();
+    const code = roomCode.replace(/\s/g, "").toUpperCase();
+    if (!code) return setMessage("Please enter a room code.");
 
-    if (!cleanedCode) {
-      setMessage("Please enter a room code.");
-      return;
-    }
+    setBusy(true);
+    setMessage("");
 
-    setMessage(`Room code ${cleanedCode} is ready.`);
+    const res = await fetch(`/api/sessions/join?code=${encodeURIComponent(code)}`);
+    const body = await res.json().catch(() => ({}));
+    setBusy(false);
+
+    if (!res.ok) return setMessage(body.error ?? "Could not check that code.");
+    router.push(`/join/${code}`);
   }
 
   return (
@@ -69,18 +79,16 @@ export default function JoinHost() {
                   setRoomCode(event.target.value);
                   setMessage("");
                 }}
-                placeholder="e.g. 482 916"
+                placeholder="e.g. WCCJJA"
                 maxLength={12}
               />
 
-              <button className="button button-primary" type="submit">
-                Join room →
+              <button className="button button-primary" type="submit" disabled={busy}>
+                {busy ? "Checking..." : "Join room →"}
               </button>
             </div>
 
-            <p className="form-hint">
-              Ask your host for the code to join their quiz.
-            </p>
+            <p className="form-hint">Ask your host for the code to join their quiz.</p>
 
             {message && (
               <p className="form-message" role="status">
@@ -100,9 +108,9 @@ export default function JoinHost() {
               </p>
             </div>
 
-            <a className="button button-primary" href="#get-started">
+            <Link className="button button-primary" href="/host">
               Continue as host →
-            </a>
+            </Link>
 
             {message && <p className="form-message host-message">{message}</p>}
           </div>
