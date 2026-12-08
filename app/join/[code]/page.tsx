@@ -1,11 +1,12 @@
 "use client";
 
+import { Suspense } from "react";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export default function JoinNicknamePage() {
+const JoinNicknamePageDetails = () => {
   const { code } = useParams<{ code: string }>();
   const router = useRouter();
   const [nickname, setNickname] = useState("");
@@ -87,5 +88,13 @@ export default function JoinNicknamePage() {
         </Link>
       </div>
     </main>
+  );
+}
+
+const JoinNicknamePage = () => {
+  return (
+    <Suspense fallback={<p className="p-4">Loading...</p>}>
+      <JoinNicknamePageDetails />
+    </Suspense>
   );
 }
