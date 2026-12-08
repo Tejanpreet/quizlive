@@ -80,3 +80,7 @@ $$;
 -- player could call submit_answer themselves and award themselves points.
 revoke execute on function public.submit_answer(uuid, uuid, uuid, integer, integer, boolean, integer, integer) from public, anon, authenticated;
 grant execute on function public.submit_answer(uuid, uuid, uuid, integer, integer, boolean, integer, integer) to service_role;
+
+-- The Next.js server reads and writes answers with the service-role key, so that role needs
+-- table access. (Players still cannot touch this table: RLS stays on and they get no grants.)
+grant select, insert, update, delete on table public.answers to service_role;
