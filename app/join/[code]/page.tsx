@@ -98,3 +98,5 @@ const JoinNicknamePage = () => {
     </Suspense>
   );
 }
+
+export default JoinNicknamePage;
