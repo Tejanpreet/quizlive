@@ -27,3 +27,5 @@ const AdminLayout =({ children }: { children: React.ReactNode }) => {
     </Suspense>
    )
   }
+
+export default AdminLayout;

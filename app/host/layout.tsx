@@ -27,3 +27,5 @@ const HostLayout =({ children }: { children: React.ReactNode }) => {
     </Suspense>
    )
 };
+
+export default HostLayout;
