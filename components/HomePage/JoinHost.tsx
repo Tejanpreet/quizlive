@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link"
 
 export default function JoinHost() {
   const [roomCode, setRoomCode] = useState("");
@@ -17,35 +18,16 @@ export default function JoinHost() {
 
     const code = roomCode.replace(/\s/g, "").toUpperCase();
     if (!code) return setMessage("Please enter a room code.");
-    if (!nickname.trim()) return setMessage("Please choose a nickname.");
 
     setBusy(true);
     setMessage("");
 
-    const supabase = createClient();
-
-    // reuse an existing session if there is one, otherwise sign in anonymously
-    const { data: current } = await supabase.auth.getUser();
-    if (!current.user) {
-      const { error: authError } = await supabase.auth.signInAnonymously();
-      if (authError) {
-        setBusy(false);
-        return setMessage(authError.message);
-      }
-    }
-
-    const res = await fetch("/api/sessions/join", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, nickname: nickname.trim() }),
-    });
-    const body = await res.json();
+    const res = await fetch(`/api/sessions/join?code=${encodeURIComponent(code)}`);
+    const body = await res.json().catch(() => ({}));
     setBusy(false);
 
-    if (!res.ok) return setMessage(body.error ?? "Could not join.");
-
-    // placeholder URL: agree the real player screen path with P3
-    router.push(`/play/${body.data.session_id}`);
+    if (!res.ok) return setMessage(body.error ?? "Could not check that code.");
+    router.push(`/join/${code}`);
   }
 
   return (
@@ -97,18 +79,16 @@ export default function JoinHost() {
                   setRoomCode(event.target.value);
                   setMessage("");
                 }}
-                placeholder="e.g. 482 916"
+                placeholder="e.g. WCCJJA"
                 maxLength={12}
               />
 
-              <button className="button button-primary" type="submit">
-                Join room →
+              <button className="button button-primary" type="submit" disabled={busy}>
+                {busy ? "Checking..." : "Join room →"}
               </button>
             </div>
 
-            <p className="form-hint">
-              Ask your host for the code to join their quiz.
-            </p>
+            <p className="form-hint">Ask your host for the code to join their quiz.</p>
 
             {message && (
               <p className="form-message" role="status">
@@ -128,9 +108,9 @@ export default function JoinHost() {
               </p>
             </div>
 
-            <a className="button button-primary" href="#get-started">
+            <Link className="button button-primary" href="/host">
               Continue as host →
-            </a>
+            </Link>
 
             {message && <p className="form-message host-message">{message}</p>}
           </div>

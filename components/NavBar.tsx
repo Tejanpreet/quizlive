@@ -10,10 +10,21 @@ export default async function NavBar() {
     data: { user },
   } = await supabase.auth.getUser();
   const signedIn = !!user && !user.is_anonymous;
+
+  let role = "host";
+  if (signedIn && user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (profile?.role) role = profile.role;
+  }
+
   const displayName =
-  (user?.user_metadata?.full_name as string | undefined)?.trim() ||
-  user?.email ||
-  "Account";
+    (user?.user_metadata?.full_name as string | undefined)?.trim() ||
+    user?.email ||
+    "Account";
 
   return (
     <header className="topbar">
@@ -31,17 +42,21 @@ export default async function NavBar() {
 
       <div className="nav-actions">
         {signedIn ? (
-          <Link className="button button-small button-dark" href="/logout">
-            {displayName}
-          </Link>
+          <>
+            <Link
+              className="login-link"
+              href={role === "admin" ? "/admin" : "/host"}
+            >
+              Dashboard
+            </Link>
+            <Link className="button button-small button-dark" href="/logout">
+              {displayName}
+            </Link>
+          </>
         ) : (
           <>
-            <Link className="login-link" href="/login">
-              Log in
-            </Link>
-            <Link className="button button-small button-dark" href="/signup">
-              Get started ↗
-            </Link>
+            <Link className="login-link" href="/login">Log in</Link>
+            <Link className="button button-small button-dark" href="/signup">Get started ↗</Link>
           </>
         )}
       </div>

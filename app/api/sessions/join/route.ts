@@ -3,6 +3,22 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const MAX_PLAYERS = 20; // placeholder: use the number from the spec
 
+export async function GET(request: Request) {
+  const code = new URL(request.url).searchParams.get("code")?.replace(/\s/g, "").toUpperCase();
+  if (!code) return fail("code is required", 400);
+
+  const admin = createAdminClient();
+  const { data: session } = await admin
+    .from("sessions")
+    .select("status")
+    .eq("join_code", code)
+    .maybeSingle();
+
+  if (!session) return fail("Invalid code", 404);
+  if (session.status !== "lobby") return fail("This game has already started", 409);
+  return ok({ code });
+}
+
 export async function POST(request: Request) {
   const { user, error } = await requireUser();
   if (error) return error;
