@@ -135,3 +135,20 @@ create policy "hosts read players in own sessions" on public.players for select 
 -- Create the sample admin by updating the profile after signing up the chosen account:
 -- update public.profiles set role = 'admin' where email = 'admin@example.com';
 -- Anonymous sign-in is enabled in Supabase Dashboard > Authentication > Sign In / Providers > Anonymous.
+
+-- Players: one nickname per game, and one join per user per game
+alter table public.players drop constraint if exists players_session_nickname_key;
+alter table public.players add constraint players_session_nickname_key unique (session_id, nickname);
+alter table public.players drop constraint if exists players_session_user_key;
+alter table public.players add constraint players_session_user_key unique (session_id, user_id);
+
+-- Table privileges: RLS limits rows, but these let logged-in users reach the tables at all
+grant usage on schema public to authenticated, service_role;
+
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.quizzes, public.questions, public.sessions to authenticated;
+grant select on public.players to authenticated;
+grant all on all tables in schema public to service_role;
+
+grant execute on function public.is_active_admin() to authenticated;
+grant execute on function public.is_active_host() to authenticated;
