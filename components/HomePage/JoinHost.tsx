@@ -1,23 +1,51 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 export default function JoinHost() {
   const [roomCode, setRoomCode] = useState("");
   const [message, setMessage] = useState("");
   const [activeTab, setActiveTab] = useState<"join" | "host">("join");
+  const router = useRouter();
+  const [nickname, setNickname] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function handleJoin(event: React.FormEvent<HTMLFormElement>) {
+  async function handleJoin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const cleanedCode = roomCode.trim().toUpperCase();
+    const code = roomCode.replace(/\s/g, "").toUpperCase();
+    if (!code) return setMessage("Please enter a room code.");
+    if (!nickname.trim()) return setMessage("Please choose a nickname.");
 
-    if (!cleanedCode) {
-      setMessage("Please enter a room code.");
-      return;
+    setBusy(true);
+    setMessage("");
+
+    const supabase = createClient();
+
+    // reuse an existing session if there is one, otherwise sign in anonymously
+    const { data: current } = await supabase.auth.getUser();
+    if (!current.user) {
+      const { error: authError } = await supabase.auth.signInAnonymously();
+      if (authError) {
+        setBusy(false);
+        return setMessage(authError.message);
+      }
     }
 
-    setMessage(`Room code ${cleanedCode} is ready.`);
+    const res = await fetch("/api/sessions/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, nickname: nickname.trim() }),
+    });
+    const body = await res.json();
+    setBusy(false);
+
+    if (!res.ok) return setMessage(body.error ?? "Could not join.");
+
+    // placeholder URL: agree the real player screen path with P3
+    router.push(`/play/${body.data.session_id}`);
   }
 
   return (
