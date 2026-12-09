@@ -98,7 +98,7 @@ export default function LiveControlPage() {
     }, [id, refresh]);
 
     const act = useCallback(
-        async (action: "advance" | "close") => {
+        async (action: "advance" | "close" | "end") => {
             setBusy(true);
             setError("");
             try {
@@ -164,6 +164,12 @@ export default function LiveControlPage() {
             return;
         }
         router.push("/host");
+    }
+
+    function endGame() {
+        if (window.confirm("End the game now? Players will see the final results.")) {
+            void act("end");
+        }
     }
 
     const rows = toRows(session.players);
@@ -270,6 +276,16 @@ export default function LiveControlPage() {
                     <h2 className="mb-4 text-lg font-semibold text-gray-900">Players ({playerCount})</h2>
                     {status === "question" && <Leaderboard rows={rows} />}
                 </section>
+            )}
+
+            {(status === "question" || status === "reveal") && (
+                <button
+                    onClick={endGame}
+                    disabled={busy}
+                    className="w-full rounded-lg border border-red-200 p-3 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                >
+                    End game now
+                </button>
             )}
         </main>
     );

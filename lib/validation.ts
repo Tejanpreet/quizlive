@@ -59,12 +59,12 @@ export function validateQuizInput(
 
     if (
       !Number.isFinite(question.time_limit_seconds) ||
-      (question.time_limit_seconds as number) < 30 ||
+      (question.time_limit_seconds as number) < 20 ||
       (question.time_limit_seconds as number) > 150
     ) {
       return {
         ok: false,
-        message: `Question ${i + 1}: time allowed must be between 30-150s`,
+        message: `Question ${i + 1}: time allowed must be between 20-150s`,
       };
     }
   }

@@ -61,10 +61,10 @@ export default function QuestionEditor({ index, question, canRemove, onChange, o
         ))}
       </div>
 
-      <label className="mb-1 mt-5 block text-sm font-medium text-gray-700">Time limit (30-150 seconds)</label>
+      <label className="mb-1 mt-5 block text-sm font-medium text-gray-700">Time limit (20-150 seconds)</label>
       <input
         type="number"
-        min={30}
+        min={20}
         max={150}
         value={question.time_limit_seconds}
         onChange={(e) => onChange({ ...question, time_limit_seconds: Number(e.target.value) })}
