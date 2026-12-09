@@ -185,7 +185,7 @@ export default function LiveControlPage() {
                 >
                     ← Cancel session and pick another quiz
                 </button>
-            ) : (
+            ) : status === "ended" ? (
                 <BackButton href="/host" label="Back to dashboard" />
             )}
             <section className="rounded-2xl bg-purple-600 p-6 text-center text-white">
