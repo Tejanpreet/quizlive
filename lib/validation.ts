@@ -64,7 +64,7 @@ export function validateQuizInput(
     ) {
       return {
         ok: false,
-        message: `Question ${i + 1}: time allowed must be between 30-150s`,
+        message: `Question ${i + 1}: time allowed must be between 20-150s`,
       };
     }
   }
