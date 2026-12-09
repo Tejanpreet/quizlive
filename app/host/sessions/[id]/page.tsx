@@ -261,16 +261,6 @@ export default function LiveControlPage() {
                 </section>
             )}
 
-            {status === "ended" && (
-                <section className="rounded-2xl border border-purple-100 bg-white p-6">
-                    <h2 className="mb-4 text-lg font-semibold text-gray-900">Final results</h2>
-                    <Leaderboard rows={rows} />
-                    <Link href="/host" className="mt-4 block rounded-lg bg-purple-600 p-3 text-center font-semibold text-white hover:bg-purple-700">
-                        Back to dashboard
-                    </Link>
-                </section>
-            )}
-
             {status !== "lobby" && status !== "ended" && (
                 <section className="rounded-2xl border border-purple-100 bg-white p-6">
                     <h2 className="mb-4 text-lg font-semibold text-gray-900">Players ({playerCount})</h2>
