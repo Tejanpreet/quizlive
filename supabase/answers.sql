@@ -84,3 +84,5 @@ grant execute on function public.submit_answer(uuid, uuid, uuid, integer, intege
 -- The Next.js server reads and writes answers with the service-role key, so that role needs
 -- table access. (Players still cannot touch this table: RLS stays on and they get no grants.)
 grant select, insert, update, delete on table public.answers to service_role;
+
+grant select on table public.answers to authenticated;

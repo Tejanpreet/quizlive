@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -13,6 +13,14 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    const reset = () => {
+      setLoading(false);
+      setPassword("");
+    };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
   async function handleLogin(
     event: React.FormEvent<HTMLFormElement>
   ) {
@@ -38,6 +46,10 @@ export default function LoginPage() {
     const { data: profile } = userData.user
       ? await supabase.from("profiles").select("role").eq("id", userData.user.id).maybeSingle()
       : { data: null };
+
+    setPassword("");
+    setEmail("");
+    setLoading(false);
 
     window.location.assign(profile?.role === "admin" ? "/admin" : "/host");
   }

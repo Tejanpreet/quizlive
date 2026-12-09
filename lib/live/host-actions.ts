@@ -119,3 +119,22 @@ export const closeQuestion = async (
 
   return success({ state: next, reveal });
 }
+
+export const endSession = async (db: Db, input: HostInput): Promise<ServiceResult<{ state: GameState }>> => {
+  const found = await loadHostedSession(db, input);
+  if (!found.ok) return found;
+  const session = found.data;
+
+  const questionCount = await countQuestions(db, session.quiz_id);
+  const result = transition(toGameState(session, questionCount), { type: "END" });
+  if (!result.ok) return failure(409, "The game has already ended");
+
+  const saved = await saveTransition(db, session, toSessionUpdate(result.state));
+  if (!saved) return failure(409, "The game has already moved on");
+
+  await broadcastToSession(db, session.id, {
+    event: "ended",
+    payload: { leaderboard: await loadLeaderboard(db, session.id) },
+  });
+  return success({ state: result.state });
+};
