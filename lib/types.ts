@@ -7,7 +7,7 @@ export type Question = {
   position: number;
   text: string;
   options: string[]; // always 4
-  correct_index: number; // 0-3
+  correct_index: number; // 1-4
   time_limit_seconds: number;
 };
 
@@ -37,4 +37,11 @@ export type Player = {
   nickname: string;
   score: number;
   joined_at: string;
+};
+
+export type QuestionDraft = {
+  text: string;
+  options: string[]; // always 4
+  correct_index: number; // 1-4
+  time_limit_seconds: number; // 30-150
 };

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import NavBar from "@/components/NavBar";
 import InfoSection from "@/components/HomePage/InfoSection";
 import QuizPreview from "@/components/HomePage/QuizPreview";
@@ -10,7 +11,9 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <main className="site-shell">
-      <NavBar />
+      <Suspense fallback={<header className="topbar" />}>
+        <NavBar />
+      </Suspense>
 
       <section className="hero">
         <InfoSection />
