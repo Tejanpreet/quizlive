@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Quiz } from "@/lib/types";
@@ -12,6 +12,7 @@ export default function HostDashboard() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  const [navigating, startNavigation] = useTransition();
 
   useEffect(() => {
     let cancelled = false;
@@ -35,18 +36,23 @@ export default function HostDashboard() {
   async function startSession(quizId: string) {
     setBusyId(quizId);
     setError("");
-    const res = await fetch("/api/sessions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ quiz_id: quizId }),
-    });
-    const body = await res.json();
-    if (!res.ok) {
-      setError(body.error ?? "Could not start a session");
+    try {
+      const res = await fetch("/api/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quiz_id: quizId }),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        setError(body.error ?? "Could not start a session");
+        return;
+      }
+      startNavigation(() => router.push(`/host/sessions/${body.data.id}`));
+    } catch {
+      setError("Could not start a session. Check your connection and try again.");
+    } finally {
       setBusyId(null);
-      return;
     }
-    router.push(`/host/sessions/${body.data.id}`);
   }
 
   async function deleteQuiz(quiz: Quiz) {
@@ -101,7 +107,7 @@ export default function HostDashboard() {
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => startSession(quiz.id)}
-                  disabled={busyId === quiz.id}
+                  disabled={busyId === quiz.id || navigating}
                   className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
                 >
                   Start session
@@ -111,7 +117,7 @@ export default function HostDashboard() {
                 </Link>
                 <button
                   onClick={() => deleteQuiz(quiz)}
-                  disabled={busyId === quiz.id}
+                  disabled={busyId === quiz.id || navigating}
                   className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
                 >
                   Delete
