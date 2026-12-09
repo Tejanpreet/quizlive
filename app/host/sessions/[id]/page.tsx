@@ -187,7 +187,7 @@ export default function LiveControlPage() {
                 </button>
             ) : status === "ended" ? (
                 <BackButton href="/host" label="Back to dashboard" />
-            )}
+            ) : null}
             <section className="rounded-2xl bg-purple-600 p-6 text-center text-white">
                 <p className="text-sm uppercase tracking-widest opacity-80">Join code</p>
                 <p className="my-2 font-mono text-5xl font-bold tracking-[0.3em] sm:text-6xl">{session.join_code}</p>
