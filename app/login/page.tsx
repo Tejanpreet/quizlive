@@ -34,8 +34,12 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/");
-    router.refresh();
+    const { data: userData } = await supabase.auth.getUser();
+    const { data: profile } = userData.user
+      ? await supabase.from("profiles").select("role").eq("id", userData.user.id).maybeSingle()
+      : { data: null };
+
+    window.location.assign(profile?.role === "admin" ? "/admin" : "/host");
   }
 
   return (

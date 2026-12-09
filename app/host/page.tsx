@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Quiz } from "@/lib/types";
+import BackButton from "@/components/BackButton";
 
 export default function HostDashboard() {
   const router = useRouter();
@@ -63,6 +64,7 @@ export default function HostDashboard() {
 
   return (
     <main className="mx-auto max-w-3xl p-4 sm:p-6">
+      <BackButton href="/" label="Back to homepage" />
       <div className="mb-6 flex items-center justify-between gap-3">
         <h2 className="text-2xl font-bold text-gray-900">Your quizzes</h2>
         <Link href="/host/quizzes/new" className="rounded-lg bg-purple-600 px-4 py-2 font-semibold text-white hover:bg-purple-700">
